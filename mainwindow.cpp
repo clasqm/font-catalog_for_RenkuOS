@@ -1,0 +1,142 @@
+// mainwindow.cpp
+
+/*
+Font Catalog
+Copyright (c) 2016  Allen Fairfield
+albie.fine@verizon.net
+
+This program is free software; you can redistribute it and/or modify 
+it under the terms of the GNU General Public License as published by 
+the Free Software Foundation; either version 3 of the License, or 
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, 
+but WITHOUT ANY WARRANTY; without even the implied warranty of 
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+See the GNU General Public License for more details. 
+  
+You should have received a copy of the GNU General Public License 
+along with this program; if not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "mainwindow.h"
+#include <QtGui>
+
+#include "pleasewaitdialog.h"
+
+// The constructor
+MainWindow::MainWindow(QWidget *parent):QMainWindow(parent)
+{
+  ui.setupUi(this);
+
+  connect(ui.printButton,SIGNAL(clicked()),this,SLOT(onPrintCatalog()));
+  connect(ui.refreshButton,SIGNAL(clicked()),this,SLOT(getFonts()));
+  connect(ui.aboutButton,SIGNAL(clicked()),this,SLOT(onAbout()));
+  
+  QTimer::singleShot(100, this, SLOT(getFonts()));
+}
+
+ void MainWindow::closeEvent(QCloseEvent *event)
+ {
+  // This SLOT is used for any "clean-ups" required when the main window is closed
+  event = event; // To satisfy the compiler   
+  //QMessageBox::information(this,"Test","You closed this application"); 
+ }
+
+void MainWindow::onPrintCatalog()
+{
+  QTextDocument *document=ui.textEdit->document();
+  QPrinter printer;
+
+  printer.setPageMargins(0.5,0.5,0.5,1.0,QPrinter::Inch);
+
+  if(!document->isEmpty())
+  {
+    QPrintDialog *dlg = new QPrintDialog(&printer, this);
+    if(dlg->exec()==QDialog::Accepted)
+    {
+      document->print(&printer);
+    }
+  }
+}
+
+void MainWindow::getFonts()
+{
+  QFontDatabase database;
+  QStringList myFamilies = database.families(QFontDatabase::Any);
+  QStringList myStyles;
+  
+  QStringList familyList, styleList; 
+  
+  PleaseWaitDialog *pwdlg = new PleaseWaitDialog;
+  pwdlg->show(); 
+     
+  // Find the fonts installed
+  for(int loop3=0; loop3 < myFamilies.size(); loop3++)
+  {
+      familyList.append(myFamilies[loop3]);
+      
+      QString commaString;
+      QStringList fontStyles = database.styles(myFamilies[loop3]); 
+      for(int loop3a=0; loop3a < fontStyles.size(); loop3a++)
+      {
+          commaString += fontStyles[loop3a]+",";
+      }
+      if(commaString.endsWith(',', Qt::CaseSensitive))
+          commaString = commaString.left(commaString.length()-1);
+      
+      styleList.append(commaString);
+  }
+
+    // Show font descriptions and samples
+    // ----------------------------------  
+    // Get default font of textEdit
+    QFont defaultFont = ui.textEdit->currentFont();
+    defaultFont.setPointSize(ui.spinBox->value());
+    ui.textEdit->clear();
+
+    for(int showfonts=0; showfonts < familyList.size(); showfonts++)
+    {
+       ui.textEdit->append(familyList[showfonts]+"  "); // default font, new paragraph
+
+       // Try to set the font before inserting plain text
+       QFont ff(familyList[showfonts], ui.spinBox->value());
+       ui.textEdit->setCurrentFont(ff);
+       // This inserts right after the above "append"
+       ui.textEdit->insertPlainText("  "+ui.lineEdit->text());
+       // Set textEdit font back to original font for next line
+       ui.textEdit->setCurrentFont(defaultFont);
+       
+       QApplication::processEvents(QEventLoop::AllEvents); // GUI antifreeze, and makes modeless dialog visible
+    }
+    pwdlg->hide();
+}
+
+void MainWindow::onAbout()
+{
+  QString msgString;
+  
+  QPixmap pixmap;
+  pixmap.load(":/icons/icons/font_64X64.png");
+  msgString="Font Catalog\n";
+  msgString+="Copyright (c) 2016  Allen Fairfield\n";
+  msgString+="albie.fine@verizon.net\n";
+  msgString+="\n";
+  msgString+="This program is free software; you can redistribute it and/or modify ";
+  msgString+="it under the terms of the GNU General Public License as published by ";
+  msgString+="the Free Software Foundation; either version 3 of the License, or ";
+  msgString+="(at your option) any later version.\n";
+  msgString+="\n";
+  msgString+="This program is distributed in the hope that it will be useful, ";
+  msgString+="but WITHOUT ANY WARRANTY; without even the implied warranty of ";
+  msgString+="MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. ";
+  msgString+="See the GNU General Public License for more details. ";
+  msgString+="\n\n";
+  msgString+="You should have received a copy of the GNU General Public License ";
+  msgString+="along with this program; if not, see <http://www.gnu.org/licenses/>.\n\n";
+ 
+  QMessageBox aboutBox;
+  aboutBox.setIconPixmap(pixmap);
+  aboutBox.setText(msgString);
+  aboutBox.exec();
+}
