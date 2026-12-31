@@ -12,4 +12,7 @@
     <file>icons/settings.png</file>
     <file>icons/system.png</file>
   </qresource>
+  <qresource prefix="/">
+    <file>manual.md</file>
+  </qresource>
 </RCC>

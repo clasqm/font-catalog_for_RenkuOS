@@ -16,6 +16,7 @@ The window has a large text area and a few controls under it.
 - **Font Size**: Choose a size from 10 to 24.
 - **Refresh List**: Reload the fonts and show your sample text and font size.
 - **Print**: Print the current list.
+- **Help**: Show this manual.
 - **About**: Show program information, including the copyright and license.
 
 ## Changing the sample text

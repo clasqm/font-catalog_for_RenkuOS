@@ -23,8 +23,12 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 
 #include <QApplication>
 #include <QDir>
+#include <QDialog>
+#include <QFile>
 #include <QSettings>
 #include <QTextDocument>
+#include <QTextBrowser>
+#include <QVBoxLayout>
 #include <QPrinter>
 #include <QPrintDialog>
 #include <QFontDatabase>
@@ -57,6 +61,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent)
   connect(ui.printButton,SIGNAL(clicked()),this,SLOT(onPrintCatalog()));
   connect(ui.refreshButton,SIGNAL(clicked()),this,SLOT(getFonts()));
   connect(ui.aboutButton,SIGNAL(clicked()),this,SLOT(onAbout()));
+  connect(ui.helpButton,SIGNAL(clicked()),this,SLOT(onHelp()));
   
   QTimer::singleShot(100, this, SLOT(getFonts()));
 }
@@ -169,6 +174,30 @@ void MainWindow::getFonts()
        
        QApplication::processEvents(QEventLoop::AllEvents); // GUI antifreeze, and makes modeless dialog visible
     }
+}
+
+void MainWindow::onHelp()
+{
+  QString text;
+  QFile file(":/manual.md");
+  if (file.open(QIODevice::ReadOnly | QIODevice::Text))
+  {
+    text = QString::fromUtf8(file.readAll());
+  }
+  else
+  {
+    text = "The manual could not be loaded.";
+  }
+
+  QDialog dlg(this);
+  dlg.setWindowTitle("Font Catalog Help");
+  QVBoxLayout *layout = new QVBoxLayout(&dlg);
+  QTextBrowser *browser = new QTextBrowser(&dlg);
+  browser->setOpenExternalLinks(false);
+  browser->setMarkdown(text);
+  layout->addWidget(browser);
+  dlg.resize(600, 500);
+  dlg.exec();
 }
 
 void MainWindow::onAbout()

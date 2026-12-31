@@ -37,6 +37,7 @@ public slots:
   void onPrintCatalog();
   void getFonts();
   void onAbout();
+  void onHelp();
 protected:
    void closeEvent(QCloseEvent *event); // Re-implemented from MainWindow
 private:
