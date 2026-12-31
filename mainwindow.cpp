@@ -20,7 +20,16 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 */
 
 #include "mainwindow.h"
-#include <QtGui>
+
+#include <QApplication>
+#include <QTextDocument>
+#include <QPrinter>
+#include <QPrintDialog>
+#include <QFontDatabase>
+#include <QMessageBox>
+#include <QPixmap>
+#include <QTimer>
+#include <QEventLoop>
 
 #include "pleasewaitdialog.h"
 
@@ -36,19 +45,19 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent)
   QTimer::singleShot(100, this, SLOT(getFonts()));
 }
 
- void MainWindow::closeEvent(QCloseEvent *event)
- {
+void MainWindow::closeEvent(QCloseEvent *event)
+{
   // This SLOT is used for any "clean-ups" required when the main window is closed
   event = event; // To satisfy the compiler   
   //QMessageBox::information(this,"Test","You closed this application"); 
- }
+}
 
 void MainWindow::onPrintCatalog()
 {
   QTextDocument *document=ui.textEdit->document();
   QPrinter printer;
 
-  printer.setPageMargins(0.5,0.5,0.5,1.0,QPrinter::Inch);
+  printer.setPageMargins(QMarginsF(0.5, 0.5, 0.5, 1.0), QPageLayout::Inch);
 
   if(!document->isEmpty())
   {
@@ -57,6 +66,7 @@ void MainWindow::onPrintCatalog()
     {
       document->print(&printer);
     }
+    delete dlg;
   }
 }
 
@@ -110,6 +120,7 @@ void MainWindow::getFonts()
        QApplication::processEvents(QEventLoop::AllEvents); // GUI antifreeze, and makes modeless dialog visible
     }
     pwdlg->hide();
+    delete pwdlg;
 }
 
 void MainWindow::onAbout()

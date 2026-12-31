@@ -20,7 +20,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 */
 
 #include "mainwindow.h"
-#include <qapplication.h>
+#include <QApplication>
 
 int main(int argc, char *argv[])
 {
