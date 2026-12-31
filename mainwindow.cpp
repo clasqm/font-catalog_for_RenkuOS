@@ -36,8 +36,6 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include <Path.h>
 #include <FindDirectory.h>
 
-#include "pleasewaitdialog.h"
-
 static QString settingsFilePath()
 {
   // /boot/home/config/settings/fontcatalog.conf
@@ -132,9 +130,6 @@ void MainWindow::getFonts()
   QStringList myStyles;
   
   QStringList familyList, styleList; 
-  
-  PleaseWaitDialog *pwdlg = new PleaseWaitDialog;
-  pwdlg->show(); 
      
   // Find the fonts installed
   for(int loop3=0; loop3 < myFamilies.size(); loop3++)
@@ -174,8 +169,6 @@ void MainWindow::getFonts()
        
        QApplication::processEvents(QEventLoop::AllEvents); // GUI antifreeze, and makes modeless dialog visible
     }
-    pwdlg->hide();
-    delete pwdlg;
 }
 
 void MainWindow::onAbout()

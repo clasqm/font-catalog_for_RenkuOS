@@ -4,9 +4,7 @@ Font Catalog shows every font installed on your computer. It shows each font nam
 
 ## Starting the program
 
-When you start Font Catalog, it finds all installed fonts. This can take a moment. A "Please wait" picture shows while the program works.
-
-When the list is ready, the main window shows each font name with a sample of that font.
+When you start Font Catalog, it finds all installed fonts. This can take a moment. When the list is ready, the main window shows each font name with a sample of that font.
 
 The sample text is "Aa Bb Cc Dd" at size 12 when the program starts.
 

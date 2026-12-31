@@ -12,7 +12,4 @@
     <file>icons/settings.png</file>
     <file>icons/system.png</file>
   </qresource>
-  <qresource prefix="images">
-    <file>images/PleaseWait.png</file>
-  </qresource>
 </RCC>

@@ -14,10 +14,7 @@ add_executable(FontCatalog
   main.cpp
   mainwindow.cpp
   mainwindow.h
-  pleasewaitdialog.cpp
-  pleasewaitdialog.h
   MainWindow.ui
-  PleaseWait.ui
   resource.qrc
 )
 
