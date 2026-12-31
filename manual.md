@@ -44,6 +44,20 @@ Click **Print**. A print window opens. Choose your printer and click the print b
 
 If the list is empty, the Print button does nothing.
 
+## Saved settings
+
+Font Catalog saves your settings when you close the window. It saves:
+
+- the window size and position,
+- the sample text,
+- the font size.
+
+The program reads these settings the next time you start it. The settings file is plain text and has this path:
+
+    /boot/home/config/settings/fontcatalog.conf
+
+If the file does not exist, the program uses the default settings.
+
 ## About the program
 
 Click **About** to see the program name, copyright, author email and license. Font Catalog is free software under the GNU General Public License, version 3 or later.

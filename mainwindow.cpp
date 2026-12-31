@@ -22,6 +22,8 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "mainwindow.h"
 
 #include <QApplication>
+#include <QDir>
+#include <QSettings>
 #include <QTextDocument>
 #include <QPrinter>
 #include <QPrintDialog>
@@ -31,12 +33,28 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include <QTimer>
 #include <QEventLoop>
 
+#include <Path.h>
+#include <FindDirectory.h>
+
 #include "pleasewaitdialog.h"
+
+static QString settingsFilePath()
+{
+  // /boot/home/config/settings/fontcatalog.conf
+  BPath path;
+  if (find_directory(B_USER_SETTINGS_DIRECTORY, &path, true) == B_OK)
+  {
+    path.Append("fontcatalog.conf");
+    return QString::fromUtf8(path.Path());
+  }
+  return QDir::homePath() + "/config/settings/fontcatalog.conf";
+}
 
 // The constructor
 MainWindow::MainWindow(QWidget *parent):QMainWindow(parent)
 {
   ui.setupUi(this);
+  loadSettings();
 
   connect(ui.printButton,SIGNAL(clicked()),this,SLOT(onPrintCatalog()));
   connect(ui.refreshButton,SIGNAL(clicked()),this,SLOT(getFonts()));
@@ -47,9 +65,46 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent)
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-  // This SLOT is used for any "clean-ups" required when the main window is closed
-  event = event; // To satisfy the compiler   
-  //QMessageBox::information(this,"Test","You closed this application"); 
+  saveSettings();
+  event->accept();
+}
+
+void MainWindow::loadSettings()
+{
+  QSettings settings(settingsFilePath(), QSettings::IniFormat);
+
+  settings.beginGroup("window");
+  if (settings.contains("width") && settings.contains("height"))
+    resize(settings.value("width").toInt(), settings.value("height").toInt());
+  if (settings.contains("x") && settings.contains("y"))
+    move(settings.value("x").toInt(), settings.value("y").toInt());
+  settings.endGroup();
+
+  settings.beginGroup("font");
+  if (settings.contains("sampleText"))
+    ui.lineEdit->setText(settings.value("sampleText").toString());
+  if (settings.contains("size"))
+    ui.spinBox->setValue(settings.value("size").toInt());
+  settings.endGroup();
+}
+
+void MainWindow::saveSettings()
+{
+  QSettings settings(settingsFilePath(), QSettings::IniFormat);
+
+  settings.beginGroup("window");
+  settings.setValue("x", x());
+  settings.setValue("y", y());
+  settings.setValue("width", width());
+  settings.setValue("height", height());
+  settings.endGroup();
+
+  settings.beginGroup("font");
+  settings.setValue("sampleText", ui.lineEdit->text());
+  settings.setValue("size", ui.spinBox->value());
+  settings.endGroup();
+
+  settings.sync();
 }
 
 void MainWindow::onPrintCatalog()

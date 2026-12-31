@@ -40,6 +40,8 @@ public slots:
 protected:
    void closeEvent(QCloseEvent *event); // Re-implemented from MainWindow
 private:
+  void loadSettings();
+  void saveSettings();
   Ui::MainWindow ui;
 };
 

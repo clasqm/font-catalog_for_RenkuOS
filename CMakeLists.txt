@@ -21,4 +21,4 @@ add_executable(FontCatalog
   resource.qrc
 )
 
-target_link_libraries(FontCatalog PRIVATE Qt5::Widgets Qt5::PrintSupport)
+target_link_libraries(FontCatalog PRIVATE Qt5::Widgets Qt5::PrintSupport be)
